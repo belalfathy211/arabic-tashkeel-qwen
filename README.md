@@ -58,6 +58,16 @@ python main.py --file input.txt --output output.txt
 
 The first run downloads the base model (about 3 GB). After that, the model is loaded from disk.
 
+## Put it online
+
+`space/` holds a web page and API for a [Hugging Face ZeroGPU Space](https://huggingface.co/docs/hub/spaces-zerogpu). Sign in with `hf auth login` (write token), then:
+
+```bash
+space/deploy.sh <hf-username>/arabic-tashkeel
+```
+
+A new Space starts private. Make it public in its settings once it works.
+
 ## Results
 
 Share of letters with a wrong diacritic (lower is better):
@@ -114,3 +124,4 @@ Base model: [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Ins
 | `main.py` | The whole program |
 | `adapter/` | The fine-tuned weights |
 | `requirements.txt` | Python packages |
+| `space/` | Web page for Hugging Face Spaces, and its deploy script |

@@ -5,6 +5,7 @@
 """
 
 import argparse
+import functools
 import re
 import sys
 from pathlib import Path
@@ -36,11 +37,11 @@ Strict rules:
 DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
 
 
-def load_model():
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+def load_model(device=None):
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=torch.bfloat16, device_map=device)
-    model = PeftModel.from_pretrained(model, str(ADAPTER)).merge_and_unload()
+    model = PeftModel.from_pretrained(model, str(ADAPTER), torch_device=device).merge_and_unload()
     return model.eval(), tokenizer
 
 
@@ -102,6 +103,7 @@ class LetterLock:
         return ids
 
 
+@functools.cache
 def build_vocab(tokenizer):
     """The bytes of every token, and a trie of them: node = ({byte: node}, [token ids])."""
     printable = [*range(33, 127), *range(161, 173), *range(174, 256)]
